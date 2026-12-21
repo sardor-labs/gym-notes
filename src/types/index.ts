@@ -66,6 +66,12 @@ export interface PersonalRecord {
   date: string;
 }
 
+export interface LastExercisePerformance {
+  exerciseId: string;
+  date: number;
+  sets: { weight: number; reps: number }[];
+}
+
 export interface TemplateExerciseItem {
   exerciseId: string;
   setsCount: number;

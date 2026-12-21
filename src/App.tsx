@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, lazy, Suspense } from 'react';
+import { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react';
 import type { User } from 'firebase/auth';
 import { applyThemeToDocument } from './data/themes';
 import type {
@@ -24,6 +24,7 @@ import {
   deleteWorkoutFromHistory,
   getPersonalRecords,
   savePersonalRecordsMap,
+  getLastExercisePerformanceMap,
   getWorkoutTemplates,
   saveAllWorkoutTemplates,
   getUserPreferences,
@@ -92,6 +93,7 @@ export function App() {
   const [personalRecords, setPersonalRecords] = useState<Record<string, PersonalRecord>>(() =>
     getPersonalRecords()
   );
+  const lastPerformances = useMemo(() => getLastExercisePerformanceMap(history), [history]);
   const [preferences, setPreferences] = useState<UserPreferences>(() => getUserPreferences());
 
   // Auth & Cloud Sync state
@@ -693,6 +695,7 @@ export function App() {
             onOpenTechnique={(ex) => setTechniqueExercise(ex)}
             onTriggerRestTimer={handleTriggerRestTimer}
             previousRecords={personalRecords}
+            lastPerformances={lastPerformances}
             weightUnit={preferences.weightUnit}
             weightStep={preferences.weightStep}
           />

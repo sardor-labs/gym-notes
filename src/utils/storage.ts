@@ -2,6 +2,7 @@ import type {
   WorkoutSession,
   ExerciseItem,
   PersonalRecord,
+  LastExercisePerformance,
   WorkoutTemplate,
   UserPreferences,
 } from '../types';
@@ -128,6 +129,32 @@ export const saveWorkoutToHistory = (session: WorkoutSession): WorkoutSession[] 
     console.error('Error saving history', e);
     return [];
   }
+};
+
+export const getLastExercisePerformanceMap = (
+  history: WorkoutSession[]
+): Record<string, LastExercisePerformance> => {
+  const result: Record<string, LastExercisePerformance> = {};
+  const newestFirst = [...history].sort((a, b) => b.startTime - a.startTime);
+
+  newestFirst.forEach((session) => {
+    session.exercises.forEach((we) => {
+      if (result[we.exerciseId]) return;
+      const completedSets = we.sets.filter((s) => s.completed);
+      if (completedSets.length === 0) return;
+
+      result[we.exerciseId] = {
+        exerciseId: we.exerciseId,
+        date: session.startTime,
+        sets: completedSets.map((s) => ({
+          weight: s.weight || 0,
+          reps: s.reps || 0,
+        })),
+      };
+    });
+  });
+
+  return result;
 };
 
 export const rebuildPersonalRecords = (history: WorkoutSession[]): Record<string, PersonalRecord> => {

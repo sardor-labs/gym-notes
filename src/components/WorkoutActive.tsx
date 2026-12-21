@@ -1,10 +1,42 @@
 import React, { useState, useEffect } from 'react';
-import type { WorkoutSession, ExerciseSet, ExerciseItem, WeightUnit } from '../types';
+import type {
+  WorkoutSession,
+  ExerciseSet,
+  ExerciseItem,
+  WeightUnit,
+  LastExercisePerformance,
+} from '../types';
 import { getExerciseShortsUrl } from '../utils/youtube';
 import { getExerciseRestInfo, formatRestShort } from '../utils/restTimer';
 import { 
-  Play, Check, Trash2, Plus, Info, Timer, Flame, Dumbbell, Minus, Zap
+  Play, Check, Trash2, Plus, Info, Timer, Flame, Dumbbell, Minus, Zap, History
 } from 'lucide-react';
+
+const formatLastPerformance = (perf: LastExercisePerformance, unit: WeightUnit): string => {
+  const sets = perf.sets;
+  if (sets.length === 0) return '';
+
+  const allZeroWeight = sets.every((s) => s.weight === 0);
+  const allIdentical = sets.every(
+    (s) => s.weight === sets[0].weight && s.reps === sets[0].reps
+  );
+
+  if (allZeroWeight) {
+    if (allIdentical) return `${sets[0].reps} marta (${sets.length} set)`;
+    if (sets.length <= 4) return `${sets.map((s) => s.reps).join(', ')} marta`;
+    return `${sets.slice(0, 3).map((s) => s.reps).join(', ')}… (${sets.length} set)`;
+  }
+
+  if (allIdentical) return `${sets[0].weight} ${unit} × ${sets[0].reps} (${sets.length} set)`;
+  if (sets.length <= 4) return `${sets.map((s) => `${s.weight}×${s.reps}`).join(' · ')} ${unit}`;
+
+  const best = sets.reduce((top, cur) => {
+    if (cur.weight > top.weight) return cur;
+    if (cur.weight === top.weight && cur.reps > top.reps) return cur;
+    return top;
+  }, sets[0]);
+  return `max ${best.weight} ${unit} × ${best.reps} (${sets.length} set)`;
+};
 
 interface WorkoutActiveProps {
   workout: WorkoutSession | null;
@@ -16,6 +48,7 @@ interface WorkoutActiveProps {
   onOpenTechnique: (exercise: ExerciseItem) => void;
   onTriggerRestTimer: (exercise: ExerciseItem) => void;
   previousRecords: Record<string, { maxWeight: number; maxRepsAtMaxWeight: number }>;
+  lastPerformances?: Record<string, LastExercisePerformance>;
   weightUnit?: WeightUnit;
   weightStep?: number;
 }
@@ -30,6 +63,7 @@ export const WorkoutActive: React.FC<WorkoutActiveProps> = ({
   onOpenTechnique,
   onTriggerRestTimer,
   previousRecords,
+  lastPerformances = {},
   weightUnit = 'kg',
   weightStep = 2.5,
 }) => {
@@ -213,11 +247,12 @@ export const WorkoutActive: React.FC<WorkoutActiveProps> = ({
           {workout.exercises.map((we, exIdx) => {
             const pr = previousRecords[we.exerciseId];
             const restInfo = getExerciseRestInfo(we.exercise);
+            const lastPerf = lastPerformances[we.exerciseId];
             return (
               <div key={we.id} className="bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-xl p-4 space-y-3">
                 {/* Exercise header */}
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5 mb-1">
                       <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--bg-surface)] text-slate-500">
                         {we.exercise.muscleGroup}
@@ -237,6 +272,17 @@ export const WorkoutActive: React.FC<WorkoutActiveProps> = ({
                       )}
                     </div>
                     <h3 className="text-sm font-bold text-white">{we.exercise.nameUz}</h3>
+                    {lastPerf && (
+                      <p className="text-[11px] text-slate-400 mt-1 flex items-center gap-1.5 font-mono-numbers">
+                        <History size={11} className="text-emerald-400/80 flex-shrink-0" />
+                        <span className="truncate">
+                          O'tgan safar:{' '}
+                          <span className="text-slate-300 font-semibold">
+                            {formatLastPerformance(lastPerf, weightUnit)}
+                          </span>
+                        </span>
+                      </p>
+                    )}
                   </div>
                   <div className="flex items-center gap-1">
                     <a
