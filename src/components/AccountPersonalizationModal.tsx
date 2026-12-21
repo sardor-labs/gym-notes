@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import type { User } from 'firebase/auth';
 import type { SyncStatus, UserPreferences, WeightUnit } from '../types';
 import { THEMES } from '../data/themes';
@@ -64,11 +64,8 @@ export const AccountPersonalizationModal: React.FC<AccountPersonalizationModalPr
   preferences,
   onUpdatePreferences,
 }) => {
-  const [imgFailed, setImgFailed] = useState(false);
-
-  useEffect(() => {
-    setImgFailed(false);
-  }, [user?.photoURL]);
+  const [failedPhotoUrl, setFailedPhotoUrl] = useState<string | null>(null);
+  const imgFailed = Boolean(user?.photoURL && failedPhotoUrl === user.photoURL);
 
   if (!isOpen) return null;
 
@@ -155,7 +152,7 @@ export const AccountPersonalizationModal: React.FC<AccountPersonalizationModalPr
                         src={user.photoURL}
                         alt={user.displayName || 'Profil'}
                         referrerPolicy="no-referrer"
-                        onError={() => setImgFailed(true)}
+                        onError={() => setFailedPhotoUrl(user?.photoURL ?? null)}
                         className="w-10 h-10 rounded-full object-cover border border-[var(--border-subtle)] flex-shrink-0"
                       />
                     ) : (

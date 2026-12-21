@@ -29,7 +29,7 @@ export const WorkoutSummaryModal: React.FC<WorkoutSummaryModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4">
-      <div className="w-full max-w-sm bg-[#12141c] border border-[#222636] rounded-2xl p-6 text-center space-y-5">
+      <div className="w-full max-w-sm bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-2xl p-6 text-center space-y-5">
         <div className="w-14 h-14 rounded-xl bg-emerald-500/15 text-emerald-400 mx-auto flex items-center justify-center">
           <Trophy size={28} />
         </div>
@@ -39,12 +39,12 @@ export const WorkoutSummaryModal: React.FC<WorkoutSummaryModalProps> = ({
           <p className="text-xs text-slate-500 mt-1">Natijalar saqlandi</p>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 bg-[#0d0e14] p-3 rounded-xl border border-[#1a1d2a]">
+        <div className="grid grid-cols-3 gap-2 bg-[var(--bg-main)] p-3 rounded-xl border border-[var(--border-subtle)]">
           <div>
             <div className="text-[9px] text-slate-600 font-semibold uppercase flex items-center justify-center gap-1"><Clock size={10} /> Vaqt</div>
             <div className="text-sm font-bold text-white font-mono-numbers mt-1">{mins} daq</div>
           </div>
-          <div className="border-x border-[#1a1d2a]">
+          <div className="border-x border-[var(--border-subtle)]">
             <div className="text-[9px] text-slate-600 font-semibold uppercase flex items-center justify-center gap-1"><Flame size={10} /> Tonnaj</div>
             <div className="text-sm font-bold text-amber-400 font-mono-numbers mt-1">{session.totalVolume.toLocaleString()} {weightUnit}</div>
           </div>
@@ -59,7 +59,7 @@ export const WorkoutSummaryModal: React.FC<WorkoutSummaryModalProps> = ({
             const done = we.sets.filter(s => s.completed);
             const maxW = done.reduce((m, s) => Math.max(m, s.weight || 0), 0);
             return (
-              <div key={idx} className="flex items-center justify-between p-2 rounded-lg bg-[#0d0e14] border border-[#1a1d2a] text-[11px]">
+              <div key={idx} className="flex items-center justify-between p-2 rounded-lg bg-[var(--bg-main)] border border-[var(--border-subtle)] text-[11px]">
                 <span className="font-medium text-white truncate max-w-[180px]">{we.exercise.nameUz}</span>
                 <div className="text-slate-500 font-mono-numbers flex items-center gap-2">
                   <span>{done.length}s</span>

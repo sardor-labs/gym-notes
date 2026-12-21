@@ -130,10 +130,39 @@ export const saveWorkoutToHistory = (session: WorkoutSession): WorkoutSession[] 
   }
 };
 
+export const rebuildPersonalRecords = (history: WorkoutSession[]): Record<string, PersonalRecord> => {
+  const prs: Record<string, PersonalRecord> = {};
+  // Process oldest-to-newest so ties preserve earliest record date or latest weight wins
+  const chronological = [...history].sort((a, b) => a.startTime - b.startTime);
+
+  chronological.forEach((session) => {
+    const dateStr = new Date(session.startTime).toLocaleDateString('uz-UZ');
+    session.exercises.forEach((we) => {
+      we.sets.forEach((set) => {
+        if (!set.completed || set.weight <= 0) return;
+
+        const existing = prs[we.exerciseId];
+        if (!existing || set.weight > existing.maxWeight) {
+          prs[we.exerciseId] = {
+            exerciseId: we.exerciseId,
+            exerciseName: we.exercise.nameUz || we.exercise.name,
+            maxWeight: set.weight,
+            maxRepsAtMaxWeight: set.reps,
+            date: dateStr,
+          };
+        }
+      });
+    });
+  });
+
+  return prs;
+};
+
 export const deleteWorkoutFromHistory = (id: string): WorkoutSession[] => {
   try {
     const history = getWorkoutHistory().filter((item) => item.id !== id);
     localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(history));
+    savePersonalRecordsMap(rebuildPersonalRecords(history));
     return history;
   } catch (e) {
     console.error('Error deleting workout', e);

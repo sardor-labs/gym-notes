@@ -37,7 +37,7 @@ export const ExercisesLibraryView: React.FC<ExercisesLibraryViewProps> = ({
           placeholder="Mashq qidiring..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full pl-9 pr-4 py-2.5 bg-[#12141c] border border-[#222636] rounded-xl text-white placeholder-slate-600 text-sm focus:outline-none focus:border-emerald-500 transition-colors"
+          className="w-full pl-9 pr-4 py-2.5 bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-xl text-white placeholder-slate-600 text-sm focus:outline-none focus:border-emerald-500 transition-colors"
         />
       </div>
 
@@ -48,7 +48,7 @@ export const ExercisesLibraryView: React.FC<ExercisesLibraryViewProps> = ({
           className={`px-3 py-1.5 rounded-lg whitespace-nowrap font-semibold transition-colors ${
             selectedGroup === 'all'
               ? 'bg-emerald-500 text-black'
-              : 'bg-[#12141c] text-slate-400 border border-[#222636]'
+              : 'bg-[var(--bg-card)] text-slate-400 border border-[var(--border-subtle)]'
           }`}
         >
           Barchasi
@@ -60,7 +60,7 @@ export const ExercisesLibraryView: React.FC<ExercisesLibraryViewProps> = ({
             className={`px-3 py-1.5 rounded-lg whitespace-nowrap font-semibold flex items-center gap-1 transition-colors ${
               selectedGroup === grp.key
                 ? 'bg-emerald-500 text-black'
-                : 'bg-[#12141c] text-slate-400 border border-[#222636]'
+                : 'bg-[var(--bg-card)] text-slate-400 border border-[var(--border-subtle)]'
             }`}
           >
             <span>{grp.icon}</span>
@@ -78,14 +78,14 @@ export const ExercisesLibraryView: React.FC<ExercisesLibraryViewProps> = ({
           return (
             <div
               key={exercise.id}
-              className="bg-[#12141c] border border-[#222636] hover:border-[#2f354a] rounded-xl overflow-hidden flex transition-all"
+              className="bg-[var(--bg-card)] border border-[var(--border-subtle)] hover:border-emerald-500/30 rounded-xl overflow-hidden flex transition-all"
             >
               {/* Thumbnail — 1 tap directly to YouTube Shorts! */}
               <a
                 href={shortsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="relative w-28 sm:w-32 flex-shrink-0 bg-[#0d0e14] block group overflow-hidden"
+                className="relative w-28 sm:w-32 flex-shrink-0 bg-[var(--bg-main)] block group overflow-hidden"
                 title="30-soniyalik YouTube Shorts'da ko'rish"
               >
                 {thumbnailUrl && !failedThumbs[exercise.id] ? (
@@ -121,7 +121,7 @@ export const ExercisesLibraryView: React.FC<ExercisesLibraryViewProps> = ({
               <div className="flex-1 p-3 flex flex-col justify-between min-h-[76px]">
                 <div>
                   <div className="flex items-center gap-1.5 mb-1">
-                    <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#181b26] text-slate-400">
+                    <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--bg-surface)] text-slate-400">
                       {exercise.muscleGroup}
                     </span>
                     <a
@@ -140,7 +140,7 @@ export const ExercisesLibraryView: React.FC<ExercisesLibraryViewProps> = ({
                     {exercise.nameUz}
                   </h3>
                 </div>
-                <div className="flex items-center justify-between mt-2 pt-1 border-t border-[#1a1d2a]">
+                <div className="flex items-center justify-between mt-2 pt-1 border-t border-[var(--border-subtle)]">
                   <button
                     onClick={() => onOpenTechnique(exercise)}
                     className="text-[10px] text-slate-400 hover:text-emerald-400 font-medium flex items-center gap-1 transition-colors"

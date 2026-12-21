@@ -6,12 +6,10 @@ import { MAX_REST_SECONDS } from '../utils/restTimer';
 
 interface RestTimerProps {
   initialSeconds: number;
-  triggerKey: number;
   exerciseName?: string;
   difficultyLabel?: string;
   difficulty?: ExerciseDifficulty;
   soundEnabled?: boolean;
-  isOpen: boolean;
   onClose: () => void;
 }
 
@@ -23,12 +21,10 @@ const DIFFICULTY_BADGE_STYLES: Record<ExerciseDifficulty, string> = {
 
 export const RestTimer: React.FC<RestTimerProps> = ({
   initialSeconds,
-  triggerKey,
   exerciseName,
   difficultyLabel,
   difficulty = 'medium',
   soundEnabled = true,
-  isOpen,
   onClose,
 }) => {
   const [timeLeft, setTimeLeft] = useState(initialSeconds);
@@ -43,23 +39,13 @@ export const RestTimer: React.FC<RestTimerProps> = ({
     soundEnabledRef.current = soundEnabled;
   }, [soundEnabled]);
 
-  // Sync and restart timer on open or new trigger
-  useEffect(() => {
-    if (!isOpen) {
-      endTimeRef.current = null;
-      return;
-    }
-
-    setTimeLeft(initialSeconds);
-    setTotalSeconds(initialSeconds);
-    setIsRunning(true);
-    endTimeRef.current = Date.now() + initialSeconds * 1000;
-    hasPlayedSoundRef.current = false;
-  }, [initialSeconds, triggerKey, isOpen]);
-
   // Accurate timestamp-based countdown interval
   useEffect(() => {
-    if (!isOpen || !isRunning) return;
+    if (!isRunning) return;
+
+    if (endTimeRef.current === null) {
+      endTimeRef.current = Date.now() + initialSeconds * 1000;
+    }
 
     const interval = setInterval(() => {
       const remaining = endTimeRef.current
@@ -79,9 +65,7 @@ export const RestTimer: React.FC<RestTimerProps> = ({
     }, 250);
 
     return () => clearInterval(interval);
-  }, [isOpen, isRunning]);
-
-  if (!isOpen) return null;
+  }, [isRunning, initialSeconds]);
 
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;
@@ -94,8 +78,9 @@ export const RestTimer: React.FC<RestTimerProps> = ({
     setTimeLeft(next);
     setTotalSeconds((prev) => Math.max(prev, next));
     hasPlayedSoundRef.current = false;
-    if (isRunning) {
+    if (isRunning || (timeLeft === 0 && delta > 0)) {
       endTimeRef.current = Date.now() + next * 1000;
+      setIsRunning(true);
     }
   };
 
@@ -127,9 +112,9 @@ export const RestTimer: React.FC<RestTimerProps> = ({
   };
 
   return (
-    <div className="fixed bottom-20 left-3 right-3 sm:left-auto sm:right-6 sm:bottom-6 sm:w-96 z-40 bg-[#12141c]/98 backdrop-blur-md border border-[#222636] rounded-2xl p-4 shadow-2xl">
+    <div className="fixed bottom-20 left-3 right-3 sm:left-auto sm:right-6 sm:bottom-6 sm:w-96 z-40 bg-[var(--bg-card)]/98 backdrop-blur-md border border-[var(--border-subtle)] rounded-2xl p-4 shadow-2xl">
       {/* Progress bar */}
-      <div className="w-full bg-[#181b26] h-1.5 rounded-full overflow-hidden mb-3">
+      <div className="w-full bg-[var(--bg-surface)] h-1.5 rounded-full overflow-hidden mb-3">
         <div
           className={`h-full transition-all duration-200 ease-linear rounded-full ${
             timeLeft === 0 ? 'bg-emerald-400' : 'bg-emerald-500'
@@ -162,7 +147,7 @@ export const RestTimer: React.FC<RestTimerProps> = ({
             className={`p-2 rounded-xl flex-shrink-0 ${
               timeLeft === 0
                 ? 'bg-emerald-500/20 text-emerald-400 animate-bounce'
-                : 'bg-[#181b26] text-slate-300 border border-[#222636]'
+                : 'bg-[var(--bg-surface)] text-slate-300 border border-[var(--border-subtle)]'
             }`}
           >
             <Timer size={20} />
@@ -189,7 +174,7 @@ export const RestTimer: React.FC<RestTimerProps> = ({
         <div className="flex items-center gap-1 flex-shrink-0">
           <button
             onClick={() => adjustTime(-15)}
-            className="px-2 py-1.5 rounded-lg bg-[#181b26] hover:bg-[#1f2330] border border-[#222636] text-[11px] font-semibold text-slate-300 hover:text-white flex items-center gap-0.5 transition-colors"
+            className="px-2 py-1.5 rounded-lg bg-[var(--bg-surface)] hover:bg-white/10 border border-[var(--border-subtle)] text-[11px] font-semibold text-slate-300 hover:text-white flex items-center gap-0.5 transition-colors"
             title="-15 soniya"
           >
             <Minus size={12} /> 15s
@@ -197,7 +182,7 @@ export const RestTimer: React.FC<RestTimerProps> = ({
 
           <button
             onClick={() => adjustTime(15)}
-            className="px-2 py-1.5 rounded-lg bg-[#181b26] hover:bg-[#1f2330] border border-[#222636] text-[11px] font-semibold text-slate-300 hover:text-white flex items-center gap-0.5 transition-colors"
+            className="px-2 py-1.5 rounded-lg bg-[var(--bg-surface)] hover:bg-white/10 border border-[var(--border-subtle)] text-[11px] font-semibold text-slate-300 hover:text-white flex items-center gap-0.5 transition-colors"
             title="+15 soniya"
           >
             <Plus size={12} /> 15s
@@ -205,7 +190,7 @@ export const RestTimer: React.FC<RestTimerProps> = ({
 
           <button
             onClick={togglePlayPause}
-            className="p-2 rounded-lg bg-[#181b26] hover:bg-[#1f2330] border border-[#222636] text-slate-300 hover:text-white transition-colors"
+            className="p-2 rounded-lg bg-[var(--bg-surface)] hover:bg-white/10 border border-[var(--border-subtle)] text-slate-300 hover:text-white transition-colors"
             title={isRunning ? 'Pauza' : 'Davom ettirish'}
           >
             {isRunning ? <Pause size={14} /> : <Play size={14} />}
@@ -213,7 +198,7 @@ export const RestTimer: React.FC<RestTimerProps> = ({
 
           <button
             onClick={resetTimer}
-            className="p-2 rounded-lg bg-[#181b26] hover:bg-[#1f2330] border border-[#222636] text-slate-400 hover:text-white transition-colors"
+            className="p-2 rounded-lg bg-[var(--bg-surface)] hover:bg-white/10 border border-[var(--border-subtle)] text-slate-400 hover:text-white transition-colors"
             title="Qayta boshlash"
           >
             <RotateCcw size={14} />
@@ -221,7 +206,7 @@ export const RestTimer: React.FC<RestTimerProps> = ({
 
           <button
             onClick={onClose}
-            className="p-2 rounded-lg bg-[#181b26] hover:bg-red-500/15 border border-[#222636] text-slate-400 hover:text-red-400 transition-colors"
+            className="p-2 rounded-lg bg-[var(--bg-surface)] hover:bg-red-500/15 border border-[var(--border-subtle)] text-slate-400 hover:text-red-400 transition-colors"
             title="Yopish"
           >
             <X size={14} />

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import type { User } from 'firebase/auth';
 import type { SyncStatus } from '../types';
 import { Dumbbell, User as UserIcon } from 'lucide-react';
@@ -16,11 +16,8 @@ export const Header: React.FC<HeaderProps> = ({
   syncStatus,
   onOpenAccount,
 }) => {
-  const [imgFailed, setImgFailed] = useState(false);
-
-  useEffect(() => {
-    setImgFailed(false);
-  }, [user?.photoURL]);
+  const [failedPhotoUrl, setFailedPhotoUrl] = useState<string | null>(null);
+  const imgFailed = Boolean(user?.photoURL && failedPhotoUrl === user.photoURL);
 
   const userInitial = (user?.displayName || user?.email || 'G')[0]?.toUpperCase() || 'G';
 
@@ -71,7 +68,7 @@ export const Header: React.FC<HeaderProps> = ({
                   src={user.photoURL}
                   alt={user.displayName || 'Profil'}
                   referrerPolicy="no-referrer"
-                  onError={() => setImgFailed(true)}
+                  onError={() => setFailedPhotoUrl(user?.photoURL ?? null)}
                   className="w-full h-full rounded-full object-cover"
                 />
               ) : (

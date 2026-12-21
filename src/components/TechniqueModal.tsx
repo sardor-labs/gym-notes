@@ -24,11 +24,11 @@ export const TechniqueModal: React.FC<TechniqueModalProps> = ({ exercise, onClos
       onClick={onClose}
     >
       <div 
-        className="w-full max-w-lg bg-[#12141c] border border-[#222636] rounded-t-2xl sm:rounded-2xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl"
+        className="w-full max-w-lg bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-t-2xl sm:rounded-2xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-5 pt-5 pb-4 border-b border-[#222636] flex items-start justify-between">
+        <div className="px-5 pt-5 pb-4 border-b border-[var(--border-subtle)] flex items-start justify-between">
           <div>
             <div className="flex items-center gap-2 mb-2">
               <span className="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-400 uppercase tracking-wider">
@@ -62,10 +62,10 @@ export const TechniqueModal: React.FC<TechniqueModalProps> = ({ exercise, onClos
               href={shortsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="block rounded-xl overflow-hidden border border-[#222636] hover:border-red-500/50 bg-[#0d0e14] transition-all group relative"
+              className="block rounded-xl overflow-hidden border border-[var(--border-subtle)] hover:border-red-500/50 bg-[var(--bg-main)] transition-all group relative"
             >
               {/* Thumbnail with Shorts Badge */}
-              <div className="relative aspect-video w-full bg-[#0d0e14]">
+              <div className="relative aspect-video w-full bg-[var(--bg-main)]">
                 {showThumbnail ? (
                   <>
                     <img
@@ -99,7 +99,7 @@ export const TechniqueModal: React.FC<TechniqueModalProps> = ({ exercise, onClos
               </div>
 
               {/* Video Action Bar */}
-              <div className="px-4 py-3 flex items-center justify-between bg-[#12141c]">
+              <div className="px-4 py-3 flex items-center justify-between bg-[var(--bg-card)]">
                 <div className="flex items-center gap-2.5">
                   <div className="w-8 h-8 rounded-full bg-red-600 flex items-center justify-center text-white flex-shrink-0">
                     <Zap size={15} className="fill-white" />
@@ -139,7 +139,7 @@ export const TechniqueModal: React.FC<TechniqueModalProps> = ({ exercise, onClos
               </h4>
               <div className="space-y-2">
                 {exercise.cues.map((cue, idx) => (
-                  <div key={idx} className="flex items-start gap-3 text-slate-300 bg-[#181b26] p-3 rounded-xl border border-[#222636]">
+                  <div key={idx} className="flex items-start gap-3 text-slate-300 bg-[var(--bg-surface)] p-3 rounded-xl border border-[var(--border-subtle)]">
                     <span className="flex-shrink-0 w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px] font-bold flex items-center justify-center mt-0.5">
                       {idx + 1}
                     </span>
@@ -169,10 +169,10 @@ export const TechniqueModal: React.FC<TechniqueModalProps> = ({ exercise, onClos
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-4 border-t border-[#222636]">
+        <div className="px-5 py-4 border-t border-[var(--border-subtle)]">
           <button
             onClick={onClose}
-            className="w-full py-3 rounded-xl bg-[#181b26] hover:bg-[#1f2330] text-white font-semibold text-sm transition-colors"
+            className="w-full py-3 rounded-xl bg-[var(--bg-surface)] hover:bg-white/10 text-white font-semibold text-sm transition-colors"
           >
             Yopish
           </button>

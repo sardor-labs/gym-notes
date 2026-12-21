@@ -138,7 +138,7 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
 
       {/* When no days exist: Clean Empty State */}
       {templates.length === 0 ? (
-        <div className="py-14 px-4 text-center border border-dashed border-[#222636] rounded-2xl bg-[#12141c]/50 space-y-3">
+        <div className="py-14 px-4 text-center border border-dashed border-[var(--border-subtle)] rounded-2xl bg-[var(--bg-card)]/50 space-y-3">
           <div className="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 mx-auto flex items-center justify-center">
             <CalendarRange size={24} />
           </div>
@@ -152,7 +152,7 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
             onClick={handleOpenCreateModal}
             className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs inline-flex items-center gap-1.5 transition-colors shadow-sm"
           >
-            <Plus size={15} /> + Birinchi kunni qo'shish (Day 1)
+            <Plus size={15} /> Birinchi kunni qo'shish (Day 1)
           </button>
         </div>
       ) : (
@@ -164,7 +164,7 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
             return (
               <div
                 key={template.id}
-                className="bg-[#12141c] border border-[#222636] hover:border-[#2f354a] rounded-xl overflow-hidden transition-all"
+                className="bg-[var(--bg-card)] border border-[var(--border-subtle)] hover:border-emerald-500/30 rounded-xl overflow-hidden transition-all"
               >
                 {/* Template Top Header */}
                 <div 
@@ -185,10 +185,14 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
 
                   <div className="flex items-center gap-2">
                     <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onStartTemplate(template);
-                      }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (template.exercises.length === 0) {
+                            onOpenAddExerciseToDay(template.id);
+                          } else {
+                            onStartTemplate(template);
+                          }
+                        }}
                       className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs flex items-center gap-1.5 transition-colors shadow-sm"
                     >
                       <Play size={13} className="fill-black" /> Boshlash
@@ -201,14 +205,14 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
 
                 {/* Expanded Exercises Breakdown & Editor */}
                 {isExpanded && (
-                  <div className="px-4 pb-4 pt-1 border-t border-[#1a1d2a] space-y-2">
+                  <div className="px-4 pb-4 pt-1 border-t border-[var(--border-subtle)] space-y-2">
                     <div className="flex items-center justify-between text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-2">
                       <span>Mashqlar ({template.exercises.length}):</span>
                       <span>Set / Takror</span>
                     </div>
 
                     {template.exercises.length === 0 ? (
-                      <div className="py-6 text-center text-slate-500 border border-dashed border-[#222636] rounded-lg">
+                      <div className="py-6 text-center text-slate-500 border border-dashed border-[var(--border-subtle)] rounded-lg">
                         <p className="text-xs mb-2">Bu kunga hali mashq qo'shilmagan</p>
                         <button
                           onClick={() => onOpenAddExerciseToDay(template.id)}
@@ -225,11 +229,11 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
 
                           return (
                             <div
-                              key={idx}
-                              className="flex items-center justify-between p-2.5 rounded-lg bg-[#0d0e14] border border-[#1a1d2a] text-xs hover:border-[#262a3a] transition-colors"
+                              key={`${item.exerciseId}-${idx}`}
+                              className="flex items-center justify-between p-2.5 rounded-lg bg-[var(--bg-main)] border border-[var(--border-subtle)] text-xs hover:border-emerald-500/30 transition-colors"
                             >
                               <div className="flex items-center gap-2.5 flex-1 min-w-0 pr-2">
-                                <span className="w-5 h-5 rounded-full bg-[#181b26] text-slate-400 text-[10px] font-mono-numbers font-bold flex items-center justify-center flex-shrink-0">
+                                <span className="w-5 h-5 rounded-full bg-[var(--bg-surface)] text-slate-400 text-[10px] font-mono-numbers font-bold flex items-center justify-center flex-shrink-0">
                                   {idx + 1}
                                 </span>
                                 <div className="truncate">
@@ -250,7 +254,7 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
                               {/* Stepper for Sets & Reps Editor */}
                               <div className="flex items-center gap-2 flex-shrink-0">
                                 {/* Sets stepper */}
-                                <div className="flex items-center bg-[#181b26] rounded-md border border-[#222636] p-0.5">
+                                <div className="flex items-center bg-[var(--bg-surface)] rounded-md border border-[var(--border-subtle)] p-0.5">
                                   <button
                                     onClick={() => handleAdjustSets(template.id, idx, -1)}
                                     className="w-5 h-5 flex items-center justify-center text-slate-400 hover:text-white"
@@ -275,7 +279,7 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
                                   type="text"
                                   value={item.targetReps}
                                   onChange={(e) => handleUpdateReps(template.id, idx, e.target.value)}
-                                  className="w-14 py-1 text-center font-mono-numbers font-semibold bg-[#181b26] border border-[#222636] rounded-md text-emerald-400 text-[11px] focus:outline-none focus:border-emerald-500"
+                                  className="w-14 py-1 text-center font-mono-numbers font-semibold bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-md text-emerald-400 text-[11px] focus:outline-none focus:border-emerald-500"
                                   title="Takrorlar soni"
                                 />
 
@@ -298,14 +302,14 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
                     <div className="pt-2 flex items-center gap-2">
                       <button
                         onClick={() => onOpenAddExerciseToDay(template.id)}
-                        className="flex-1 py-2 rounded-lg bg-[#181b26] hover:bg-[#1f2330] border border-[#222636] hover:border-emerald-500/40 text-emerald-400 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
+                        className="flex-1 py-2 rounded-lg bg-[var(--bg-surface)] hover:bg-white/10 border border-[var(--border-subtle)] hover:border-emerald-500/40 text-emerald-400 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
                       >
-                        <Plus size={14} /> + Ushbu kunga mashq qo'shish
+                        <Plus size={14} /> Ushbu kunga mashq qo'shish
                       </button>
 
                       <button
                         onClick={() => handleDeleteDay(template.id)}
-                        className="p-2 rounded-lg bg-[#181b26] hover:bg-red-500/10 text-slate-500 hover:text-red-400 border border-[#222636] transition-colors"
+                        className="p-2 rounded-lg bg-[var(--bg-surface)] hover:bg-red-500/10 text-slate-500 hover:text-red-400 border border-[var(--border-subtle)] transition-colors"
                         title="Kunni o'chirish"
                       >
                         <Trash2 size={15} />
@@ -314,7 +318,13 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
 
                     {/* Big Start Button */}
                     <button
-                      onClick={() => onStartTemplate(template)}
+                      onClick={() => {
+                        if (template.exercises.length === 0) {
+                          onOpenAddExerciseToDay(template.id);
+                        } else {
+                          onStartTemplate(template);
+                        }
+                      }}
                       className="w-full mt-2 py-2.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500 text-emerald-400 hover:text-black font-bold text-xs flex items-center justify-center gap-2 transition-colors border border-emerald-500/30"
                     >
                       <Play size={14} className="fill-current" /> {template.name} mashg'ulotini boshlash
@@ -330,8 +340,8 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
       {/* Modal to create a new Day */}
       {showNewDayModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm p-4">
-          <div className="bg-[#12141c] border border-[#222636] rounded-2xl p-5 max-w-sm w-full space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-[#222636]">
+          <div className="bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-2xl p-5 max-w-sm w-full space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)]">
               <h3 className="text-sm font-bold text-white">
                 Yangi mashg'ulot kuni
               </h3>
@@ -351,7 +361,7 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
                   placeholder="Masalan: Day 1"
                   value={newDayTitle}
                   onChange={(e) => setNewDayTitle(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#181b26] border border-[#222636] rounded-lg text-white text-xs focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3 py-2 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg text-white text-xs focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
@@ -364,7 +374,7 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
                   placeholder="Masalan: 1-kun"
                   value={newDayBadge}
                   onChange={(e) => setNewDayBadge(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#181b26] border border-[#222636] rounded-lg text-white text-xs focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3 py-2 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg text-white text-xs focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
@@ -372,7 +382,7 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowNewDayModal(false)}
-                  className="w-1/2 py-2 rounded-lg bg-[#181b26] text-slate-400 text-xs font-semibold"
+                  className="w-1/2 py-2 rounded-lg bg-[var(--bg-surface)] text-slate-400 text-xs font-semibold"
                 >
                   Bekor qilish
                 </button>

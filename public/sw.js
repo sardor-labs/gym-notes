@@ -1,7 +1,12 @@
-const CACHE_NAME = 'gymnotes-cache-v1';
+const CACHE_NAME = 'gymnotes-cache-v2';
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(self.skipWaiting());
+  event.waitUntil(
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => cache.addAll(['./', './index.html']).catch(() => {}))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (event) => {
@@ -70,7 +75,20 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => caches.match(request).then((cached) => cached || caches.match('./index.html')))
+        .catch(() =>
+          caches
+            .match(request)
+            .then(
+              (cached) =>
+                cached ||
+                caches.match('./') ||
+                caches.match('./index.html') ||
+                new Response('Offline', {
+                  status: 503,
+                  headers: { 'Content-Type': 'text/plain' },
+                })
+            )
+        )
     );
     return;
   }

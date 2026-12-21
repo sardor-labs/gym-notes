@@ -33,16 +33,15 @@ export const WorkoutActive: React.FC<WorkoutActiveProps> = ({
   weightUnit = 'kg',
   weightStep = 2.5,
 }) => {
-  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
-    if (!workout) { setElapsedSeconds(0); return; }
-    const start = workout.startTime;
-    const updateElapsed = () => setElapsedSeconds(Math.max(0, Math.floor((Date.now() - start) / 1000)));
-    updateElapsed();
-    const interval = setInterval(updateElapsed, 1000);
+    if (!workout) return;
+    const interval = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(interval);
   }, [workout]);
+
+  const elapsedSeconds = workout ? Math.max(0, Math.floor((now - workout.startTime) / 1000)) : 0;
 
   if (!workout) {
     return (
@@ -171,7 +170,7 @@ export const WorkoutActive: React.FC<WorkoutActiveProps> = ({
   return (
     <div className="space-y-4 pb-24">
       {/* Header bar */}
-      <div className="bg-[#12141c] border border-[#222636] rounded-xl p-4 sticky top-14 z-20 backdrop-blur-md">
+      <div className="bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-xl p-4 sticky top-14 z-20 backdrop-blur-md">
         <div className="flex items-center justify-between">
           <div>
             <input
@@ -203,7 +202,7 @@ export const WorkoutActive: React.FC<WorkoutActiveProps> = ({
 
       {/* Exercises */}
       {workout.exercises.length === 0 ? (
-        <div className="p-8 border border-dashed border-[#222636] rounded-xl text-center space-y-3">
+        <div className="p-8 border border-dashed border-[var(--border-subtle)] rounded-xl text-center space-y-3">
           <p className="text-sm text-slate-500">Mashq qo'shilmagan.</p>
           <button onClick={onOpenExerciseSelector} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500/10 text-emerald-400 text-xs font-semibold">
             <Plus size={14} /> Mashq qo'shish
@@ -215,18 +214,18 @@ export const WorkoutActive: React.FC<WorkoutActiveProps> = ({
             const pr = previousRecords[we.exerciseId];
             const restInfo = getExerciseRestInfo(we.exercise);
             return (
-              <div key={we.id} className="bg-[#12141c] border border-[#222636] rounded-xl p-4 space-y-3">
+              <div key={we.id} className="bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-xl p-4 space-y-3">
                 {/* Exercise header */}
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex flex-wrap items-center gap-1.5 mb-1">
-                      <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#181b26] text-slate-500">
+                      <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--bg-surface)] text-slate-500">
                         {we.exercise.muscleGroup}
                       </span>
                       <button
                         type="button"
                         onClick={() => onTriggerRestTimer(we.exercise)}
-                        className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-[#181b26] hover:bg-emerald-500/15 text-slate-400 hover:text-emerald-400 border border-[#222636] hover:border-emerald-500/30 flex items-center gap-1 transition-colors font-mono-numbers"
+                        className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-[var(--bg-surface)] hover:bg-emerald-500/15 text-slate-400 hover:text-emerald-400 border border-[var(--border-subtle)] hover:border-emerald-500/30 flex items-center gap-1 transition-colors font-mono-numbers"
                         title="Dam olish taymerini boshlash"
                       >
                         <Timer size={10} /> {formatRestShort(restInfo.seconds)}
@@ -276,28 +275,28 @@ export const WorkoutActive: React.FC<WorkoutActiveProps> = ({
                         <td className="py-2 text-center font-bold text-slate-500 font-mono-numbers">{set.setNumber}</td>
                         <td className="py-2 px-1">
                           <div className="flex items-center justify-center gap-0.5">
-                            <button onClick={() => handleAdjust(exIdx, setIdx, 'weight', -weightStep)} className="w-6 h-7 rounded bg-[#181b26] hover:bg-[#1f2330] text-slate-500 flex items-center justify-center">
+                            <button onClick={() => handleAdjust(exIdx, setIdx, 'weight', -weightStep)} className="w-6 h-7 rounded bg-[var(--bg-surface)] hover:bg-white/10 text-slate-500 flex items-center justify-center">
                               <Minus size={10} />
                             </button>
-                            <input type="number" step="0.5" value={set.weight === 0 ? '' : set.weight} placeholder="0"
-                              onChange={(e) => handleUpdateSet(exIdx, setIdx, 'weight', parseFloat(e.target.value) || 0)}
-                              className="w-14 py-1.5 text-center font-mono-numbers font-bold bg-[#181b26] border border-[#222636] rounded-md text-white text-xs focus:outline-none focus:border-emerald-500"
+                            <input type="number" min="0" step="0.5" value={set.weight === 0 ? '' : set.weight} placeholder="0"
+                              onChange={(e) => handleUpdateSet(exIdx, setIdx, 'weight', Math.max(0, parseFloat(e.target.value) || 0))}
+                              className="w-14 py-1.5 text-center font-mono-numbers font-bold bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-md text-white text-xs focus:outline-none focus:border-emerald-500"
                             />
-                            <button onClick={() => handleAdjust(exIdx, setIdx, 'weight', weightStep)} className="w-6 h-7 rounded bg-[#181b26] hover:bg-[#1f2330] text-slate-500 flex items-center justify-center">
+                            <button onClick={() => handleAdjust(exIdx, setIdx, 'weight', weightStep)} className="w-6 h-7 rounded bg-[var(--bg-surface)] hover:bg-white/10 text-slate-500 flex items-center justify-center">
                               <Plus size={10} />
                             </button>
                           </div>
                         </td>
                         <td className="py-2 px-1">
                           <div className="flex items-center justify-center gap-0.5">
-                            <button onClick={() => handleAdjust(exIdx, setIdx, 'reps', -1)} className="w-6 h-7 rounded bg-[#181b26] hover:bg-[#1f2330] text-slate-500 flex items-center justify-center">
+                            <button onClick={() => handleAdjust(exIdx, setIdx, 'reps', -1)} className="w-6 h-7 rounded bg-[var(--bg-surface)] hover:bg-white/10 text-slate-500 flex items-center justify-center">
                               <Minus size={10} />
                             </button>
-                            <input type="number" value={set.reps === 0 ? '' : set.reps} placeholder="0"
-                              onChange={(e) => handleUpdateSet(exIdx, setIdx, 'reps', parseInt(e.target.value, 10) || 0)}
-                              className="w-12 py-1.5 text-center font-mono-numbers font-bold bg-[#181b26] border border-[#222636] rounded-md text-white text-xs focus:outline-none focus:border-emerald-500"
+                            <input type="number" min="0" value={set.reps === 0 ? '' : set.reps} placeholder="0"
+                              onChange={(e) => handleUpdateSet(exIdx, setIdx, 'reps', Math.max(0, parseInt(e.target.value, 10) || 0))}
+                              className="w-12 py-1.5 text-center font-mono-numbers font-bold bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-md text-white text-xs focus:outline-none focus:border-emerald-500"
                             />
-                            <button onClick={() => handleAdjust(exIdx, setIdx, 'reps', 1)} className="w-6 h-7 rounded bg-[#181b26] hover:bg-[#1f2330] text-slate-500 flex items-center justify-center">
+                            <button onClick={() => handleAdjust(exIdx, setIdx, 'reps', 1)} className="w-6 h-7 rounded bg-[var(--bg-surface)] hover:bg-white/10 text-slate-500 flex items-center justify-center">
                               <Plus size={10} />
                             </button>
                           </div>
@@ -305,7 +304,7 @@ export const WorkoutActive: React.FC<WorkoutActiveProps> = ({
                         <td className="py-2 text-center">
                           <button onClick={() => handleUpdateSet(exIdx, setIdx, 'completed', !set.completed)}
                             className={`w-8 h-8 rounded-lg flex items-center justify-center mx-auto transition-all ${
-                              set.completed ? 'bg-emerald-500 text-black' : 'bg-[#181b26] text-slate-600 hover:text-slate-300'
+                              set.completed ? 'bg-emerald-500 text-black' : 'bg-[var(--bg-surface)] text-slate-600 hover:text-slate-300'
                             }`}>
                             <Check size={16} strokeWidth={set.completed ? 3 : 1.5} />
                           </button>
@@ -320,7 +319,7 @@ export const WorkoutActive: React.FC<WorkoutActiveProps> = ({
                   </tbody>
                 </table>
 
-                <button onClick={() => handleAddSet(exIdx)} className="w-full py-2 rounded-lg bg-[#181b26] hover:bg-[#1f2330] text-slate-400 text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors">
+                <button onClick={() => handleAddSet(exIdx)} className="w-full py-2 rounded-lg bg-[var(--bg-surface)] hover:bg-white/10 text-slate-400 text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors">
                   <Plus size={12} /> Set qo'shish
                 </button>
               </div>
@@ -329,7 +328,7 @@ export const WorkoutActive: React.FC<WorkoutActiveProps> = ({
         </div>
       )}
 
-      <button onClick={onOpenExerciseSelector} className="w-full py-3 rounded-xl border border-dashed border-[#222636] hover:border-emerald-500/40 text-emerald-400 font-semibold text-xs flex items-center justify-center gap-2 transition-colors">
+      <button onClick={onOpenExerciseSelector} className="w-full py-3 rounded-xl border border-dashed border-[var(--border-subtle)] hover:border-emerald-500/40 text-emerald-400 font-semibold text-xs flex items-center justify-center gap-2 transition-colors">
         <Plus size={16} /> Mashq qo'shish
       </button>
     </div>

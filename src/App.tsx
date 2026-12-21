@@ -66,6 +66,23 @@ const AccountPersonalizationModal = lazy(() =>
   }))
 );
 
+const BODYWEIGHT_EXERCISE_IDS = new Set([
+  'planks',
+  'push-ups',
+  'pull-ups',
+  'decline-crunches',
+  'neck-isometrics',
+]);
+
+const getInitialWeightForExercise = (
+  exerciseId: string,
+  prs: Record<string, PersonalRecord>
+): number => {
+  const pr = prs[exerciseId];
+  if (pr) return pr.maxWeight;
+  return BODYWEIGHT_EXERCISE_IDS.has(exerciseId) ? 0 : 20;
+};
+
 export function App() {
   const [currentTab, setCurrentTab] = useState<TabType>('workout');
   const [exercises, setExercises] = useState<ExerciseItem[]>(() => getExercises());
@@ -458,8 +475,7 @@ export function App() {
         youtubeQuery: `${item.exerciseId} form`,
       };
 
-      const pr = personalRecords[ex.id];
-      const defaultWeight = pr ? pr.maxWeight : 20;
+      const defaultWeight = getInitialWeightForExercise(ex.id, personalRecords);
 
       // Extract numeric reps target (e.g. "10" -> 10, "12-15" -> 12, "30-40 soniya" -> 35)
       const parsedReps = parseInt(item.targetReps, 10) || 10;
@@ -521,6 +537,12 @@ export function App() {
         }
       });
     });
+
+    if (completedSetsCount === 0) {
+      if (!confirm("Hali birorta ham setga ptichka [✓] qo'yilmagan. Baribir yakunlaysizmi?")) {
+        return;
+      }
+    }
 
     const completedSession: WorkoutSession = {
       ...activeWorkout,
@@ -595,8 +617,7 @@ export function App() {
       };
     }
 
-    const pr = personalRecords[exercise.id];
-    const initialWeight = pr ? pr.maxWeight : 20;
+    const initialWeight = getInitialWeightForExercise(exercise.id, personalRecords);
 
     const newWorkoutExercise = {
       id: `we-${Date.now()}-${Math.random()}`,
@@ -717,16 +738,17 @@ export function App() {
       </main>
 
       {/* Floating Rest Timer */}
-      <RestTimer
-        initialSeconds={restTimer.seconds}
-        triggerKey={restTimer.triggerKey}
-        exerciseName={restTimer.exerciseName}
-        difficulty={restTimer.difficulty}
-        difficultyLabel={restTimer.difficultyLabel}
-        soundEnabled={preferences.soundEnabled}
-        isOpen={restTimer.isOpen}
-        onClose={() => setRestTimer((prev) => ({ ...prev, isOpen: false }))}
-      />
+      {restTimer.isOpen && (
+        <RestTimer
+          key={restTimer.triggerKey}
+          initialSeconds={restTimer.seconds}
+          exerciseName={restTimer.exerciseName}
+          difficulty={restTimer.difficulty}
+          difficultyLabel={restTimer.difficultyLabel}
+          soundEnabled={preferences.soundEnabled}
+          onClose={() => setRestTimer((prev) => ({ ...prev, isOpen: false }))}
+        />
+      )}
 
       {/* Lazy Modals (only loaded when opened) */}
       <Suspense fallback={null}>
