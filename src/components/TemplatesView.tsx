@@ -8,8 +8,10 @@ import {
   Trash2, 
   Minus, 
   CalendarRange,
+  Sparkles,
   X
 } from 'lucide-react';
+import { STARTER_FULL_BODY_TEMPLATES } from '../data/defaultTemplates';
 
 interface TemplatesViewProps {
   templates: WorkoutTemplate[];
@@ -98,6 +100,20 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
     }
   };
 
+  // Load optional 3-day Full Body starter plan
+  const handleLoadStarterPlan = () => {
+    const existingIds = new Set(templates.map(t => t.id));
+    const now = Date.now();
+    const cloned: WorkoutTemplate[] = STARTER_FULL_BODY_TEMPLATES.map(tpl => ({
+      ...tpl,
+      id: existingIds.has(tpl.id) ? `${tpl.id}-${now}` : tpl.id,
+      exercises: tpl.exercises.map(ex => ({ ...ex })),
+    }));
+    onUpdateTemplates([...templates, ...cloned]);
+    setExpandedId(cloned[0].id);
+    setShowNewDayModal(false);
+  };
+
   // Create a brand new Day
   const handleCreateNewDay = (e: React.FormEvent) => {
     e.preventDefault();
@@ -143,17 +159,28 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
             <CalendarRange size={24} />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-white">Hozircha kunlar yo'q</h3>
+            <h3 className="text-sm font-bold text-white">Mashg'ulot rejangizni boshlang</h3>
             <p className="text-xs text-slate-500 mt-1 max-w-xs mx-auto">
-              O'zingizga mos birinchi kunni (masalan: Day 1) yarating va unga kerakli mashqlarni tanlab qo'shing.
+              Tayyor 3 kunlik Full Body rejasini 1 bosishda qo'shing yoki o'zingiz noldan tuzing.
             </p>
           </div>
-          <button
-            onClick={handleOpenCreateModal}
-            className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs inline-flex items-center gap-1.5 transition-colors shadow-sm"
-          >
-            <Plus size={15} /> Birinchi kunni qo'shish (Day 1)
-          </button>
+          <div className="flex flex-col items-center gap-2 pt-1">
+            <button
+              onClick={handleLoadStarterPlan}
+              className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs inline-flex items-center gap-1.5 transition-colors shadow-sm w-full max-w-xs justify-center"
+            >
+              <Sparkles size={15} /> Tayyor 3 kunlik reja (Day 1–3)
+            </button>
+            <p className="text-[11px] text-slate-500">
+              Day 1, Day 2, Day 3 • 26 ta mashq — keyin tahrirlash mumkin
+            </p>
+            <button
+              onClick={handleOpenCreateModal}
+              className="mt-1 px-4 py-2.5 rounded-xl bg-[var(--bg-surface)] hover:bg-white/10 border border-[var(--border-subtle)] text-white font-bold text-xs inline-flex items-center gap-1.5 transition-colors w-full max-w-xs justify-center"
+            >
+              <Plus size={15} /> O'zim noldan tuzaman (Day 1)
+            </button>
+          </div>
         </div>
       ) : (
         /* Days List */
@@ -394,6 +421,18 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
                 </button>
               </div>
             </form>
+
+            {!templates.some(t => t.id.startsWith('day-1-full-body')) && (
+              <div className="border-t border-[var(--border-subtle)] pt-3">
+                <button
+                  type="button"
+                  onClick={handleLoadStarterPlan}
+                  className="w-full py-2 rounded-lg bg-[var(--bg-surface)] hover:bg-white/10 border border-[var(--border-subtle)] text-emerald-400 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <Sparkles size={14} /> Tayyor 3 kunlik rejani qo'shish (Day 1–3)
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
