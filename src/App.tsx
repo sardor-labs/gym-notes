@@ -575,6 +575,11 @@ export function App() {
     setCurrentTab('history');
   };
 
+  const handleSaveAndSignInGoogle = () => {
+    handleSaveCompletedSession();
+    void handleSignInGoogle();
+  };
+
   // Handle selecting an exercise from modal
   const handleSelectExerciseFromModal = (exercise: ExerciseItem) => {
     if (targetDayIdForExercise) {
@@ -782,6 +787,10 @@ export function App() {
             isOpen={!!finishedSession}
             onSaveAndClose={handleSaveCompletedSession}
             weightUnit={preferences.weightUnit}
+            showGooglePrompt={!user && (history.length === 0 || !cloudBannerDismissed)}
+            isFirstWorkout={history.length === 0}
+            authLoading={authLoading}
+            onSaveAndSignInGoogle={handleSaveAndSignInGoogle}
           />
         )}
 

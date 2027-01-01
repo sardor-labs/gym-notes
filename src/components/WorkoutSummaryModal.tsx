@@ -1,16 +1,27 @@
 import React, { useEffect } from 'react';
 import type { WorkoutSession, WeightUnit } from '../types';
-import { Trophy, Clock, Flame, Dumbbell, ArrowRight } from 'lucide-react';
+import { Trophy, Clock, Flame, Dumbbell, ArrowRight, Cloud, Loader2 } from 'lucide-react';
 
 interface WorkoutSummaryModalProps {
   session: WorkoutSession | null;
   isOpen: boolean;
   onSaveAndClose: () => void;
   weightUnit?: WeightUnit;
+  showGooglePrompt?: boolean;
+  isFirstWorkout?: boolean;
+  authLoading?: boolean;
+  onSaveAndSignInGoogle?: () => void;
 }
 
 export const WorkoutSummaryModal: React.FC<WorkoutSummaryModalProps> = ({
-  session, isOpen, onSaveAndClose, weightUnit = 'kg',
+  session,
+  isOpen,
+  onSaveAndClose,
+  weightUnit = 'kg',
+  showGooglePrompt = false,
+  isFirstWorkout = false,
+  authLoading = false,
+  onSaveAndSignInGoogle,
 }) => {
   useEffect(() => {
     if (isOpen) {
@@ -69,6 +80,35 @@ export const WorkoutSummaryModal: React.FC<WorkoutSummaryModalProps> = ({
             );
           })}
         </div>
+
+        {showGooglePrompt && onSaveAndSignInGoogle && (
+          <div className="bg-emerald-500/5 border border-emerald-500/20 rounded-xl p-3 text-left space-y-2.5">
+            <div className="flex items-start gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center flex-shrink-0">
+                <Cloud size={16} />
+              </div>
+              <div className="min-w-0">
+                <h4 className="text-xs font-bold text-white leading-tight">
+                  Natijangizni bulutda saqlab qo'ying
+                </h4>
+                <p className="text-[11px] text-slate-400 leading-snug mt-0.5">
+                  {isFirstWorkout
+                    ? "Birinchi mashg'ulotingiz va kunlaringiz yo'qolmasligi uchun Google orqali saqlang (ixtiyoriy)."
+                    : "Tarix va mashg'ulot kunlaringiz yo'qolmasligi uchun Google orqali saqlang (ixtiyoriy)."}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              disabled={authLoading}
+              onClick={onSaveAndSignInGoogle}
+              className="w-full py-2 rounded-lg bg-[var(--bg-surface)] hover:bg-white/10 border border-emerald-500/30 text-emerald-400 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors disabled:opacity-60"
+            >
+              {authLoading ? <Loader2 size={13} className="animate-spin" /> : <Cloud size={13} />}
+              <span>Google bilan saqlash</span>
+            </button>
+          </div>
+        )}
 
         <button onClick={onSaveAndClose} className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
           Saqlash <ArrowRight size={14} />
